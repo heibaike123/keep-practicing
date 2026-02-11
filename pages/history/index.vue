@@ -86,7 +86,7 @@ export default {
 
       try {
         const res = await answer.getUserAnswers(this.userInfo.id)
-        if (res.code === 200 && res.data) {
+        if (res.data.code === 200 && res.data) {
           this.historyList = res.data.data || []
         }
       } catch (error) {
