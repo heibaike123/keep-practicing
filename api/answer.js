@@ -67,3 +67,13 @@ export const getPracticeQuestionsByFilter = (params) => {
     method: 'GET'
   })
 }
+
+/**
+ * 获取错题练习题目
+ */
+export const getWrongQuestions = (userId, limit = 10) => {
+  return uni.request({
+    url: `/api/answer/practice/wrong/${userId}?limit=${limit}`,
+    method: 'GET'
+  })
+}
