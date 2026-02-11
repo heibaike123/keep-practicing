@@ -82,7 +82,7 @@ export default {
     async loadStatistics() {
       try {
         const res = await answer.getUserStatistics(this.userInfo.id)
-        if (res.code === 200 && res.data) {
+        if (res.data.code === 200 && res.data) {
           const data = res.data.data || {}
           this.statistics = {
             totalCount: data.totalCount || 0,
