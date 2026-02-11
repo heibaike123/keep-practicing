@@ -48,6 +48,16 @@
 				</view>
 			</view>
 
+			<view class="action-card" @click="startWrongPractice">
+				<view class="action-icon wrong">
+					<text class="icon-text">错题</text>
+				</view>
+				<view class="action-content">
+					<text class="action-title">错题练习</text>
+					<text class="action-desc">练习之前答错的题目</text>
+				</view>
+			</view>
+
 			<view class="action-card" @click="goToQuestionList">
 				<view class="action-icon list">
 					<text class="icon-text">题库</text>
@@ -101,11 +111,9 @@
 </template>
 
 <script>
-	import {
-		answer
-	} from '@/api'
+import {answer} from '@/api'
 
-	export default {
+export default {
 		data() {
 			return {
 				userInfo: {},
@@ -226,6 +234,52 @@
 				}
 			},
 
+			async startWrongPractice() {
+				if (!this.userInfo.id) {
+					uni.showToast({
+						title: '请先登录',
+						icon: 'none'
+					})
+					return
+				}
+
+				uni.showLoading({
+					title: '加载中...'
+				})
+
+				try {
+					const res = await answer.getWrongQuestions(this.userInfo.id, 10)
+					if (res?.data?.code === 200) {
+						const questions = res.data.data || []
+						if (questions.length === 0) {
+							uni.showToast({
+								title: '暂无错题,继续加油!',
+								icon: 'none'
+							})
+							return
+						}
+						// 保存到全局状态
+						this.$store.commit('clearPractice')
+						this.$store.commit('setQuestionList', questions)
+
+						// H5 下持久化到本地
+						uni.setStorageSync('questionList', questions)
+
+						uni.hideLoading()
+						uni.navigateTo({
+							url: '/pages/question/practice'
+						})
+					}
+				} catch (error) {
+					uni.hideLoading()
+					console.error('获取错题失败：', error)
+					uni.showToast({
+						title: '获取错题失败',
+						icon: 'none'
+					})
+				}
+			},
+
 			async startPractice(difficulty) {
 				uni.showLoading({
 					title: '加载中...'
@@ -246,8 +300,8 @@
 							return
 						}
 						// 保存到全局状态
-						this.$store.commit('setQuestionList', questions)
 						this.$store.commit('clearPractice')
+            this.$store.commit('setQuestionList', questions)
 
 						uni.hideLoading()
 						uni.navigateTo({
@@ -393,6 +447,10 @@
 
 	.action-icon.random {
 		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	}
+
+	.action-icon.wrong {
+		background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
 	}
 
 	.action-icon.list {
