@@ -149,7 +149,7 @@ export default {
           res = await question.getQuestionList()
         }
 
-        if (res.code === 200 && res.data) {
+        if (res.data.code === 200 && res.data) {
           this.questionList = res.data.data || []
         }
       } catch (error) {
